@@ -1,37 +1,48 @@
 [project]
 name = "water-column-sonar-resampling"
-version = "25.11.2"
+version = "26.12.0"
 authors = [
-  { name="Caitlyn Nguyen", email="cpnguyen0000@gmail.com" },
-  { name="Logan Lessen", email="loganlessen@gmail.com" },
+    { name = "Caitlyn Nguyen", email = "cpnguyen0000@gmail.com" },
+    { name = "Logan Lessen", email = "loganlessen@gmail.com" },
+    { name = "Rudy Klucik", email = "rudy.klucik@noaa.gov" },
 ]
 maintainers = [
-  { name="Caitlyn Nguyen", email="cpnguyen0000@gmail.com" },
-  { name="Logan Lessen", email="loganlessen@gmail.com" },
+    { name = "Rudy Klucik", email = "rudy.klucik@noaa.gov" },
 ]
-description = "Water Column Sonar Data Reprocessing Project for Warren Tech Capstone 2026"
+description = "Water Column Sonar Data Resampling"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["reprocessing", "sonar", "water column", "zarr"]
+keywords = ["water column", "sonar", "zarr"]
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
+
+# uv sync --all-groups --upgrade
 dependencies = [
-    "dask[array]>=2025.9.1",
-    "matplotlib>=3.10.6",
-    "numcodecs>=0.16.2",
-    "numpy>=2.3.3",
-    "pandas>=2.3.2",
-    "s3fs>=2025.9.0",
-    "scipy>=1.16.2",
-    "tqdm>=4.67.1",
-    "xarray[complete]>=2025.9.0",
-    "zarr>=3.1.2",
+    "dask[array]",
+#    "matplotlib",
+#    "numcodecs",
+    "numpy",
+    "pandas",
+    #"s3fs>=2025.9.0",
+    "s3fs",
+    "scipy",
+    "tqdm",
+    "xarray[complete]",
+    "zarr",
 ]
 
-[project.optional-dependencies]
+# uv sync --all-groups --upgrade
+[dependency-groups]
 dev = [
-    "pytest>=8.4.2",
+    "pytest",
 ]
 
-[tool.uv.sources]
-water-column-sonar-resampling = { workspace = true }
+#[tool.uv.sources]
+#water-column-sonar-resampling = { workspace = true }
+
+
+[project.urls]
+Homepage = "https://echo.fish"
+Repository = "https://github.com/CI-CMG/water-column-sonar-resampling"
+Documentation = "https://github.com/CI-CMG/water-column-sonar-resampling"
+Issues = "https://github.com/CI-CMG/water-column-sonar-resampling/issues"

@@ -107,7 +107,7 @@ class water_column_resample:
             last_ds = resampled_data
 
         # Writes the completed tree to disk
-        tree.to_zarr('empty_tree.zarr', mode='w')
+        tree.to_zarr('empty_tree.zarr', mode='w') # TODO: problem here
 
         return tree
 
