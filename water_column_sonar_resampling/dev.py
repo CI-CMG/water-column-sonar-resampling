@@ -1,8 +1,8 @@
 import xarray as xr
-from water_column_resampling import water_column_resample
+from water_column_resampling import WaterColumnResample
 
 # Open the DataTree
-tree = xr.open_datatree('empty_tree.zarr', engine='zarr')
+tree = xr.open_datatree('../wrc_workspace/empty_tree.zarr', engine='zarr')
 
 # Access individual levels
 level_0 = tree['level_0'].dataset
@@ -16,7 +16,7 @@ print('---Level 1---')
 print(level_1)
 
 
-x = water_column_resample("s3://noaa-wcsd-zarr-pds/level_2/Henry_B._Bigelow/HB0707/EK60/HB0707.zarr", 0.075)
+x = WaterColumnResample("s3://noaa-wcsd-zarr-pds/level_2/Henry_B._Bigelow/HB0707/EK60/HB0707.zarr", 0.075)
 # print(x.get_dimension("time"))
 # print(x.determine_zoom_levels())
 # print(x.make_tree())

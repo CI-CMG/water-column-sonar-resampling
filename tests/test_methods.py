@@ -1,7 +1,7 @@
-import wrc_workspace.water_column_resampling as wcr
+from water_column_sonar_resampling import water_column_resampling
 import numpy as np
 import xarray as xr
-import zarr
+
 
 def test_open(tmp_path):
     # A small store to ensure the testing suite doesn't take too long
@@ -21,7 +21,7 @@ def test_open(tmp_path):
     local_store.to_zarr(temp_store, mode='w', compute=True, zarr_format=2)
     
     # Opening it and running tests
-    x = wcr.water_column_resample(temp_store, 1)
+    x = water_column_resampling.WaterColumnResample(temp_store, 1)
     x.open_store()
     assert x.get_dimension() is not None
 
@@ -50,18 +50,21 @@ def test_resampled_tree(tmp_path):
 
     temp_store = tmp_path/'TMP_STORE.zarr'
 
-    level_0.to_zarr(temp_store, mode='w', compute=True, zarr_format=2)
+    level_0.to_zarr(temp_store, mode='w', zarr_format=3)
 
     # Opening it and running tests
-    x = wcr.water_column_resample(temp_store, 1)
-    x.zoom_levels = 1  # Manually setting zoom levels for testing
+    x = water_column_resampling.WaterColumnResample(temp_store, 1)
+    x.zoom_levels = 2  # Manually setting zoom levels for testing
     tree = x.resample_tree()
 
     level_0 = tree['level_0'].dataset
     level_1 = tree['level_1'].dataset
+    level_2 = tree['level_2'].dataset
 
     assert 'level_0' in tree
     assert 'level_1' in tree
+    assert "level_2" in tree
+
     assert level_1.sizes['time'] == level_0.sizes['time'] // 2 # Checks to make sure the time dimension halved
     assert level_1.sizes['depth'] == level_0.sizes['depth'] # But also checks to make sure depth dimension is untouched
 
@@ -95,7 +98,7 @@ def test_new_array(tmp_path):
     dt_array.to_zarr(temp_store, mode='w', compute=True, zarr_format=2)
 
     # Opening it and running tests
-    x = wcr.water_column_resample(temp_store, 1)
+    x = water_column_resampling.WaterColumnResample(temp_store, 1)
     local_store = x.new_dataarray()
 
     assert isinstance(local_store, xr.Dataset) # Ensures the store is an xarray Dataset
@@ -118,13 +121,13 @@ def test_new_array(tmp_path):
 
 def test_dtype(tmp_path):
     depth = np.arange(0, 4)
-    time = np.arange(0, 6)
+    time = np.arange(0, 8)
     freq = np.array([18])
 
     # Make synthetic data deterministic for testing
     np.random.seed(0)
     sv_data = np.random.randint(-70, -20, size=(len(freq), len(depth), len(time))).astype(np.float32)
-    bottom = np.array([1, 2, 2, 3, 3, 4])
+    bottom = np.array([1, 2, 2, 3, 3, 4, 3, 4])
     
     dt_array = xr.Dataset(
         {
@@ -146,11 +149,11 @@ def test_dtype(tmp_path):
     dt_array.to_zarr(temp_store, mode='w', compute=True, zarr_format=2)
 
     # Opening it and running tests
-    x = wcr.water_column_resample(temp_store, 1)
+    x = water_column_resampling.WaterColumnResample(str(temp_store), 1)
     x.zoom_levels = 3
     tree = x.resample_tree()
 
-    for level in range(1, x.zoom_levels + 1):
+    for level in range(0, x.zoom_levels):
         level_name = f'level_{level}'
         ds = tree[level_name].dataset
 

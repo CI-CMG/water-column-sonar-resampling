@@ -1,12 +1,10 @@
 import xarray as xr
 import s3fs
-import json
 import numpy as np
 import tqdm
-import zarr
 
 # Can change method name later on
-class water_column_resample:
+class WaterColumnResample:
     def __init__(self, store_link, fraction):
         """
         Arguments:
@@ -36,7 +34,7 @@ class water_column_resample:
                 engine='zarr', 
                 chunks='auto'
                 )
-            
+
         # The aformentioned fraction slicing for testing purposes    
         if self.fraction < 1.0:
             max_index = int(len(self.data_set.time) * self.fraction)
@@ -74,7 +72,7 @@ class water_column_resample:
         empty_tree = xr.DataTree()
 
         # The empty tree is written to the disk
-        empty_tree.to_zarr("empty_tree.zarr", mode='w')
+        # empty_tree.to_zarr("empty_tree.zarr", mode='w') # TODO: temporarily waiting to write this
 
         return empty_tree
 
@@ -82,20 +80,24 @@ class water_column_resample:
         if self.zoom_levels is None:
             self.determine_zoom_levels()
 
-        tree = self.make_tree()
+        tree = self.make_tree() # TODO: get size and pass in
 
         # Establishing level 0 before the loop
         level_0 = self.new_dataarray()
         tree['level_0'] = xr.DataTree(dataset= level_0, name='level_0')
-        tree['level_0'].to_zarr('empty_tree.zarr', mode='w', zarr_format=2)
+        tree['level_0'].to_zarr('empty_tree.zarr', mode='w', zarr_format=3)
 
         last_ds = level_0
 
         # TODO: Process this in chunks similar to the approach new_dataarray() takes-- it will lower the memory footprint
         for level in range(1, self.zoom_levels + 1):
+            print(f'level: {level}')
 
             # Uses the coarsen method to downsample by a factor of 2 along the time dimension
             resampled_data = last_ds.coarsen(time=2, boundary='trim').mean()
+
+            print(f"previous shape: {last_ds['Sv'].shape}")
+            print(f" current shape: {resampled_data['Sv'].shape}")
 
             # Recast into int8
             resampled_data = resampled_data.astype('int8')
